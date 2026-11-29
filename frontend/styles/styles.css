@@ -2,11 +2,21 @@
     box-sizing: border-box;
 }
 
+:root {
+    --cor-fundo: #091540;
+    --cor-primaria: #1B2CC1;
+    --cor-destaque: #7692FF;
+    --cor-secundaria: #ABD2FA;
+    --cor-preto: #000000;
+    --cor-branco: #FFFFFF;
+}
+
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #f2f4f7;
-    color: #222;
+    background: var(--cor-fundo);
+    color: var(--cor-branco);
 }
 
 .container {
@@ -17,15 +27,16 @@ body {
 h1 {
     text-align: center;
     margin-bottom: 25px;
+    color: var(--cor-branco);
 }
 
 .form-section,
 .times-section {
-    background: #fff;
+    background: var(--cor-preto);
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--cor-secundaria);
 }
 
 form {
@@ -35,11 +46,20 @@ form {
 }
 
 input[type="text"],
-input[type="number"] {
+input[type="number"],
+select {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--cor-secundaria);
     border-radius: 5px;
+    background: var(--cor-fundo);
+    color: var(--cor-branco);
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--cor-destaque);
+    border-color: var(--cor-destaque);
 }
 
 .checkbox-label {
@@ -52,13 +72,14 @@ button {
     padding: 11px;
     border: none;
     border-radius: 5px;
-    background: #1769aa;
-    color: white;
+    background: var(--cor-primaria);
+    color: var(--cor-branco);
     cursor: pointer;
 }
 
 button:hover {
-    background: #12558a;
+    background: var(--cor-destaque);
+    color: var(--cor-preto);
 }
 
 #mensagem {
@@ -70,10 +91,12 @@ button:hover {
     border-radius: 5px;
     padding: 12px;
     margin-bottom: 10px;
+    background-color: var(--cor-fundo);
 }
 
 .time h3 {
     margin-top: 0;
+    color: var(--cor-destaque);
 }
 
 .ativo {

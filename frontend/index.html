@@ -26,6 +26,12 @@
                 <label for="tecnico">Técnico</label>
                 <input type="text" id="tecnico" required>
 
+                <label for="modalidade">Modalidade</label>
+                <select id="modalidade" required>
+                    <option value="">Selecione uma modalidade</option>
+                </select>
+
+
                 <label class="checkbox-label" for="ativo">
                     <input type="checkbox" id="ativo" checked>
                     Ativo
@@ -39,6 +45,8 @@
 
         <section class="times-section">
             <h2>Times cadastrados</h2>
+            
+            <div id="filtros"></div>
 
             <div id="lista-times"></div>
         </section>

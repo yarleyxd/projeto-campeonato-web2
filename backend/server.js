@@ -1,7 +1,13 @@
 const express = require("express");
+const timeRoutes = require("./routes/timeRoutes");
+const modalidadeRoutes = require("./routes/modalidadeRoutes");
 
 const app = express();
+
 app.use(express.json());
+
+app.use("/api/times", timeRoutes);
+app.use("/api/modalidades", modalidadeRoutes);
 
 let times = [
     { id: 1, nome: "Corinthians", cidade: "São Paulo", fundacao: 1910, tecnico: "Clarence Seedorf", ativo: true },

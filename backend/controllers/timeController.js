@@ -1,11 +1,66 @@
 const timeModel = require("../models/timeModel");
 
+function validarId(id) {
+    return Number.isInteger(Number(id)) && Number(id) > 0;
+}
+
+function validarDados(dados) {
+    const {
+        nome,
+        cidade,
+        fundacao,
+        tecnico,
+        ativo,
+        modalidade_id
+    } = dados;
+
+    if (
+        typeof nome !== "string" || !nome.trim() ||
+        typeof cidade !== "string" || !cidade.trim() ||
+        typeof tecnico !== "string" || !tecnico.trim() ||
+        !Number.isInteger(fundacao) ||
+        fundacao < 1800 ||
+        fundacao > new Date().getFullYear() ||
+        typeof ativo !== "boolean" ||
+        !Number.isInteger(modalidade_id) ||
+        modalidade_id <= 0
+    ) {
+        return "Preencha todos os campos corretamente.";
+    }
+
+    if (!timeModel.modalidadeExiste(modalidade_id)) {
+        return "Modalidade não encontrada.";
+    }
+
+    return null;
+}
+
 function listar(req, res) {
-    const times = timeModel.listar(req.query);
+    const filtros = req.query;
+
+    if (
+        (filtros.ativo !== undefined && !["0", "1"].includes(filtros.ativo)) ||
+        (filtros.fundacaoMin !== undefined &&
+            (!/^\d+$/.test(filtros.fundacaoMin) ||
+            Number(filtros.fundacaoMin) < 1800 ||
+            Number(filtros.fundacaoMin) > new Date().getFullYear()))
+    ) {
+        return res.status(400).json({
+            erro: "Filtros inválidos."
+        });
+    }
+
+    const times = timeModel.listar(filtros);
     res.status(200).json(times);
 }
 
 function buscarPorId(req, res) {
+    if (!validarId(req.params.id)) {
+        return res.status(400).json({
+            erro: "ID inválido."
+        });
+    }
+
     const time = timeModel.buscarPorId(req.params.id);
 
     if (!time) {
@@ -18,35 +73,28 @@ function buscarPorId(req, res) {
 }
 
 function criar(req, res) {
-    const {
-        nome,
-        cidade,
-        fundacao,
-        tecnico,
-        ativo,
-        modalidade_id
-    } = req.body;
+    const dadosRecebidos = req.body || {};
+    const erro = validarDados(dadosRecebidos);
 
-    if (
-        !nome ||
-        !cidade ||
-        !fundacao ||
-        !tecnico ||
-        modalidade_id === undefined
-    ) {
-        return res.status(400).json({
-            erro: "Campos obrigatórios não informados"
+    if (erro) {
+        return res.status(400).json({ erro });
+    }
+
+    const dados = {
+        ...dadosRecebidos,
+        nome: dadosRecebidos.nome.trim(),
+        cidade: dadosRecebidos.cidade.trim(),
+        tecnico: dadosRecebidos.tecnico.trim(),
+        ativo: dadosRecebidos.ativo ? 1 : 0
+    };
+
+    if (timeModel.buscarPorNome(dados.nome)) {
+        return res.status(409).json({
+            erro: "Já existe um time com esse nome."
         });
     }
 
-    const resultado = timeModel.criar({
-        nome,
-        cidade,
-        fundacao,
-        tecnico,
-        ativo: ativo ? 1 : 0,
-        modalidade_id
-    });
+    const resultado = timeModel.criar(dados);
 
     res.status(201).json({
         id: resultado.lastInsertRowid
@@ -54,6 +102,12 @@ function criar(req, res) {
 }
 
 function atualizar(req, res) {
+    if (!validarId(req.params.id)) {
+        return res.status(400).json({
+            erro: "ID inválido."
+        });
+    }
+
     const existente = timeModel.buscarPorId(req.params.id);
 
     if (!existente) {
@@ -62,23 +116,28 @@ function atualizar(req, res) {
         });
     }
 
-    const {
-        nome,
-        cidade,
-        fundacao,
-        tecnico,
-        ativo,
-        modalidade_id
-    } = req.body;
+    const dadosRecebidos = req.body || {};
+    const erro = validarDados(dadosRecebidos);
 
-    timeModel.atualizar(req.params.id, {
-        nome,
-        cidade,
-        fundacao,
-        tecnico,
-        ativo: ativo ? 1 : 0,
-        modalidade_id
-    });
+    if (erro) {
+        return res.status(400).json({ erro });
+    }
+
+    const dados = {
+        ...dadosRecebidos,
+        nome: dadosRecebidos.nome.trim(),
+        cidade: dadosRecebidos.cidade.trim(),
+        tecnico: dadosRecebidos.tecnico.trim(),
+        ativo: dadosRecebidos.ativo ? 1 : 0
+    };
+
+    if (timeModel.buscarPorNome(dados.nome, Number(req.params.id))) {
+        return res.status(409).json({
+            erro: "Já existe um time com esse nome."
+        });
+    }
+
+    timeModel.atualizar(req.params.id, dados);
 
     res.status(200).json({
         mensagem: "Time atualizado"
@@ -86,6 +145,12 @@ function atualizar(req, res) {
 }
 
 function remover(req, res) {
+    if (!validarId(req.params.id)) {
+        return res.status(400).json({
+            erro: "ID inválido."
+        });
+    }
+
     const existente = timeModel.buscarPorId(req.params.id);
 
     if (!existente) {

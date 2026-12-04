@@ -49,6 +49,26 @@ function buscarPorId(id) {
     `).get(id);
 }
 
+function buscarPorNome(nome, idIgnorado = null) {
+    if (idIgnorado === null) {
+        return db.prepare(`
+            SELECT id FROM times
+            WHERE LOWER(nome) = LOWER(?)
+        `).get(nome);
+    }
+
+    return db.prepare(`
+        SELECT id FROM times
+        WHERE LOWER(nome) = LOWER(?) AND id != ?
+    `).get(nome, idIgnorado);
+}
+
+function modalidadeExiste(id) {
+    return Boolean(db.prepare(`
+        SELECT id FROM modalidades WHERE id = ?
+    `).get(id));
+}
+
 function criar(dados) {
     return db.prepare(`
         INSERT INTO times
@@ -95,6 +115,8 @@ function remover(id) {
 module.exports = {
     listar,
     buscarPorId,
+    buscarPorNome,
+    modalidadeExiste,
     criar,
     atualizar,
     remover

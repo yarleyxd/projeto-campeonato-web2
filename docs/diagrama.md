@@ -1,39 +1,25 @@
 ﻿# Diagrama do Sistema — Campeonato Esportivo
 
-## Entidade Principal (`times`) e Relacionamentos
+## Entidades e Relacionamentos
+
+O banco de dados possui duas tabelas relacionadas: `modalidades` e `times`.
 
 ```mermaid
 erDiagram
+    MODALIDADES {
+        int id PK
+        string nome
+    }
+
     TIMES {
-        int id
-	int modalidade_id
+        int id PK
         string nome
         string cidade
         int fundacao
         string tecnico
         boolean ativo
+        int modalidade_id FK
     }
 
-    JOGADORES {
-        int id
-        int timeId
-        string nome
-    }
-
-    PARTIDAS {
-        int id
-        int timeCasaId
-        int timeForaId
-    }
-
-    MODALIDADES {
-
-        int id
-        
-        string nome
-    
-    }
-
-    TIMES ||--o{ JOGADORES : possui
-    TIMES ||--o{ PARTIDAS : disputa
     MODALIDADES ||--o{ TIMES : possui
+```

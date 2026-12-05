@@ -63,3 +63,73 @@ Exemplo:
 | 404 | Recurso não encontrado |
 | 409 | Conflito de dados |
 
+## Endpoints de Autenticação
+
+| Método | Caminho | Descrição |
+|---|---|---|
+| POST | `/auth/register` | Cadastra um usuário |
+| POST | `/auth/login` | Realiza o login |
+| GET | `/auth/me` | Retorna o usuário autenticado |
+| POST | `/auth/logout` | Encerra a sessão |
+
+### Cadastro
+
+`POST /auth/register`
+
+Exemplo de corpo:
+
+{
+  "email": "usuario@campeonato.com",
+  "senha": "123456"
+}
+
+Retornos:
+- 201: usuário cadastrado.
+- 400: dados inválidos.
+- 409: email já cadastrado.
+
+### Login
+
+`POST /auth/login`
+
+Exemplo de corpo:
+
+{
+  "email": "usuario@campeonato.com",
+  "senha": "123456"
+}
+
+Retornos:
+- 200: login realizado.
+- 400: dados ausentes ou inválidos.
+- 401: email ou senha incorretos.
+
+### Usuário autenticado
+
+`GET /auth/me`
+
+- 200: retorna os dados do usuário autenticado.
+- 401: usuário não autenticado.
+
+### Logout
+
+`POST /auth/logout`
+
+- 204: sessão encerrada.
+
+## Permissões
+
+| Operação | Visitante | Usuário | Admin |
+|---|---|---|---|
+| Listar times | Permitido | Permitido | Permitido |
+| Consultar time | Permitido | Permitido | Permitido |
+| Cadastrar time | Negado | Permitido | Permitido |
+| Editar time | Negado | Permitido | Permitido |
+| Excluir time | Negado | Negado | Permitido |
+
+## Outros Status HTTP
+
+| Código | Significado |
+|---|---|
+| 401 | Usuário não autenticado |
+| 403 | Usuário sem permissão |

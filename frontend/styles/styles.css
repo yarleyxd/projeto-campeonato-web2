@@ -1,3 +1,4 @@
+
 * {
     box-sizing: border-box;
 }
@@ -10,7 +11,6 @@
     --cor-preto: #000000;
     --cor-branco: #FFFFFF;
 }
-
 
 body {
     margin: 0;
@@ -36,7 +36,7 @@ h1 {
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 20px;
-    box-shadow: var(--cor-secundaria);
+    box-shadow: 0 2px 8px rgba(171, 210, 250, 0.2);
 }
 
 form {
@@ -47,6 +47,8 @@ form {
 
 input[type="text"],
 input[type="number"],
+input[type="email"],
+input[type="password"],
 select {
     width: 100%;
     padding: 10px;
@@ -82,8 +84,21 @@ button:hover {
     color: var(--cor-preto);
 }
 
-#mensagem {
+#mensagem,
+#mensagem-login,
+#mensagem-registro {
     margin-bottom: 0;
+}
+
+#usuario-logado {
+    background: var(--cor-preto);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+#dados-usuario {
+    margin-top: 0;
 }
 
 .time {
@@ -109,4 +124,8 @@ button:hover {
 
 #filtros {
     margin-bottom: 20px;
+}
+
+[hidden] {
+    display: none !important;
 }

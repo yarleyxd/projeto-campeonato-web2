@@ -4,9 +4,9 @@ Projeto desenvolvido na disciplina de Desenvolvimento Web II utilizando Node.js,
 
 ## Equipe
 
-Yarley - Backend, Banco de dados e Seed
-Italo - Backend e api
-Vinicius - Frontend, integração e documentação
+- Yarley - Backend, banco de dados e seed
+- Italo - Backend, autenticação e API
+- Vinicius - Frontend, integração e documentação
 
 ## Tecnologias
 
@@ -14,13 +14,15 @@ Vinicius - Frontend, integração e documentação
 - Express
 - SQLite
 - Better-SQLite3
+- Express-Session
+- Bcrypt
 - HTML
 - CSS
 - JavaScript
 
 ## Banco de Dados
 
-O banco de dados possui duas tabelas relacionadas.
+O banco de dados é composto pelas tabelas modalidades, times e usuarios.
 
 ### Tabela modalidades
 
@@ -37,62 +39,62 @@ O banco de dados possui duas tabelas relacionadas.
 - ativo
 - modalidade_id
 
-Cada time pertence a uma modalidade por meio do campo `modalidade_id`.
+Cada time pertence a uma modalidade por meio do campo modalidade_id.
+
+### Tabela usuarios
+
+- id
+- email
+- senha_hash
+- papel
+
+A tabela usuarios é responsável pela autenticação e controle de permissões do sistema.
 
 ## Documentação
 
-- `docs/api.md` - Documentação dos endpoints da API.
-- `docs/diagrama.md` - Diagrama do banco de dados.
+- docs/api.md - Documentação dos endpoints da API.
+- docs/diagrama.md - Diagrama do banco de dados.
 
 ## Endpoints da API
 
 ### Times
 
-- GET `/api/times` - Lista os times.
-- GET `/api/times/:id` - Busca um time.
-- POST `/api/times` - Cadastra um time.
-- PUT `/api/times/:id` - Atualiza um time.
-- DELETE `/api/times/:id` - Exclui um time.
+- GET /api/times - Lista os times.
+- GET /api/times/:id - Busca um time.
+- POST /api/times - Cadastra um time.
+- PUT /api/times/:id - Atualiza um time.
+- DELETE /api/times/:id - Remove um time.
 
 ### Modalidades
 
-- GET `/api/modalidades` - Lista as modalidades.
+- GET /api/modalidades - Lista as modalidades.
 
-## Instalação e execução
+### Autenticação
+
+- POST /auth/register - Cadastra um usuário.
+- POST /auth/login - Realiza login.
+- GET /auth/me - Retorna os dados do usuário autenticado.
+- POST /auth/logout - Encerra a sessão.
+
+## Matriz de Permissões
+
+| Endpoint | Público | Usuário | Admin |
+|-----------|-----------|-----------|-----------|
+| GET /api/times | ✅ | ✅ | ✅ |
+| GET /api/times/:id | ✅ | ✅ | ✅ |
+| POST /api/times | ❌ | ✅ | ✅ |
+| PUT /api/times/:id | ❌ | ✅ | ✅ |
+| DELETE /api/times/:id | ❌ | ❌ | ✅ |
+| GET /api/modalidades | ✅ | ✅ | ✅ |
+| POST /auth/register | ✅ | ✅ | ✅ |
+| POST /auth/login | ✅ | ✅ | ✅ |
+| GET /auth/me | ❌ | ✅ | ✅ |
+| POST /auth/logout | ❌ | ✅ | ✅ |
+
+## Instalação e Execução
 
 ### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/yarleyxd/projeto-campeonato-web2.git
 cd projeto-campeonato-web2
-```
-
-### 2. Instalar as dependências
-
-```bash
-npm install
-```
-
-### 3. Popular o banco de dados
-
-```bash
-npm run seed
-```
-
-### 4. Iniciar o servidor
-
-```bash
-npm run dev
-```
-
-O servidor ficará disponível em:
-
-`http://localhost:3000`
-
-### 5. Abrir o frontend
-
-Abra a pasta `frontend` no VS Code e execute o arquivo `index.html` utilizando a extensão Live Server.
-
-## Parte 2
-
-Implementação da persistência com SQLite, organização da API em camadas MVC, utilização de CORS, operações CRUD, filtros combináveis e integração do frontend com a API.

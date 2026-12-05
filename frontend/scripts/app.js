@@ -1,13 +1,26 @@
+
 const API_URL = "http://localhost:3000/api/times";
 const MODALIDADES_URL = "http://localhost:3000/api/modalidades";
+const AUTH_URL = "http://localhost:3000/auth";
 
 let timeEditando = null;
+let usuarioAtual = null;
 
 const formulario = document.getElementById("form-time");
 const listaTimes = document.getElementById("lista-times");
 const mensagem = document.getElementById("mensagem");
 const selectModalidade = document.getElementById("modalidade");
 const filtroModalidade = document.getElementById("filtro-modalidade");
+
+const formularioLogin = document.getElementById("form-login");
+const formularioRegistro = document.getElementById("form-registro");
+const mensagemLogin = document.getElementById("mensagem-login");
+const mensagemRegistro = document.getElementById("mensagem-registro");
+const autenticacao = document.getElementById("autenticacao");
+const usuarioLogado = document.getElementById("usuario-logado");
+const dadosUsuario = document.getElementById("dados-usuario");
+const botaoSair = document.getElementById("btn-sair");
+const formTimeSection = document.getElementById("form-time-section");
 
 function escapar(texto) {
     return String(texto)
@@ -18,9 +31,46 @@ function escapar(texto) {
         .replaceAll("'", "&#039;");
 }
 
+async function verificarSessao() {
+    try {
+        const resposta = await fetch(`${AUTH_URL}/me`, {
+            credentials: "include"
+        });
+
+        if (resposta.ok) {
+            usuarioAtual = await resposta.json();
+        } else {
+            usuarioAtual = null;
+        }
+
+        atualizarInterface();
+        await listarTimes();
+
+    } catch (erro) {
+        usuarioAtual = null;
+        atualizarInterface();
+        mensagem.textContent = "Não foi possível verificar a sessão.";
+    }
+}
+
+function atualizarInterface() {
+    const autenticado = usuarioAtual !== null;
+
+    autenticacao.hidden = autenticado;
+    usuarioLogado.hidden = !autenticado;
+    formTimeSection.hidden = !autenticado;
+
+    if (autenticado) {
+        dadosUsuario.textContent =
+            `Usuário: ${usuarioAtual.email} | Papel: ${usuarioAtual.papel}`;
+    }
+}
+
 async function listarModalidades() {
     try {
-        const resposta = await fetch(MODALIDADES_URL);
+        const resposta = await fetch(MODALIDADES_URL, {
+            credentials: "include"
+        });
 
         if (!resposta.ok) {
             throw new Error("Não foi possível carregar as modalidades.");
@@ -50,10 +100,12 @@ async function listarModalidades() {
 async function listarTimes() {
     try {
         const url = filtroModalidade.value
-            ? `${API_URL}?modalidade=${filtroModalidade.value}`
+            ? `${API_URL}?modalidade=${encodeURIComponent(filtroModalidade.value)}`
             : API_URL;
 
-        const resposta = await fetch(url);
+        const resposta = await fetch(url, {
+            credentials: "include"
+        });
 
         if (!resposta.ok) {
             throw new Error("Não foi possível carregar os times.");
@@ -69,6 +121,20 @@ async function listarTimes() {
         }
 
         times.forEach(time => {
+            let botoes = "";
+
+            if (usuarioAtual) {
+                botoes += `
+                    <button onclick="editarTime(${time.id})">Editar</button>
+                `;
+            }
+
+            if (usuarioAtual && usuarioAtual.papel === "admin") {
+                botoes += `
+                    <button onclick="excluirTime(${time.id})">Excluir</button>
+                `;
+            }
+
             listaTimes.innerHTML += `
                 <div class="time">
                     <h3>${escapar(time.nome)}</h3>
@@ -79,8 +145,7 @@ async function listarTimes() {
                     <p class="${time.ativo ? "ativo" : "inativo"}">
                         ${time.ativo ? "Ativo" : "Inativo"}
                     </p>
-                    <button onclick="editarTime(${time.id})">Editar</button>
-                    <button onclick="excluirTime(${time.id})">Excluir</button>
+                    ${botoes}
                 </div>
             `;
         });
@@ -92,13 +157,16 @@ async function listarTimes() {
 
 async function editarTime(id) {
     try {
-        const resposta = await fetch(`${API_URL}/${id}`);
+        const resposta = await fetch(`${API_URL}/${id}`, {
+            credentials: "include"
+        });
 
         if (!resposta.ok) {
             throw new Error("Não foi possível buscar o time.");
         }
 
         const time = await resposta.json();
+
         timeEditando = id;
         mensagem.textContent = "Editando time: " + time.nome;
 
@@ -121,7 +189,8 @@ async function excluirTime(id) {
 
     try {
         const resposta = await fetch(`${API_URL}/${id}`, {
-            method: "DELETE"
+            method: "DELETE",
+            credentials: "include"
         });
 
         if (!resposta.ok) {
@@ -158,6 +227,7 @@ formulario.addEventListener("submit", async (evento) => {
                 headers: {
                     "Content-Type": "application/json"
                 },
+                credentials: "include",
                 body: JSON.stringify(novoTime)
             }
         );
@@ -185,6 +255,106 @@ formulario.addEventListener("submit", async (evento) => {
     }
 });
 
+formularioLogin.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const dados = {
+        email: document.getElementById("email-login").value.trim(),
+        senha: document.getElementById("senha-login").value
+    };
+
+    try {
+        const resposta = await fetch(`${AUTH_URL}/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            mensagemLogin.textContent = resultado.erro || "Não foi possível entrar.";
+            return;
+        }
+
+        usuarioAtual = resultado;
+        formularioLogin.reset();
+
+        mensagem.textContent = "Login realizado com sucesso!";
+
+        atualizarInterface();
+        await listarTimes();
+
+    } catch (erro) {
+        mensagemLogin.textContent = "Não foi possível conectar à API.";
+    }
+});
+
+formularioRegistro.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+
+    const dados = {
+        email: document.getElementById("email-registro").value.trim(),
+        senha: document.getElementById("senha-registro").value
+    };
+
+    try {
+        const resposta = await fetch(`${AUTH_URL}/register`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            mensagemRegistro.textContent =
+                resultado.erro || "Não foi possível cadastrar o usuário.";
+            return;
+        }
+
+        mensagemRegistro.textContent = "Cadastro realizado com sucesso! Faça login.";
+        formularioRegistro.reset();
+
+    } catch (erro) {
+        mensagemRegistro.textContent = "Não foi possível conectar à API.";
+    }
+});
+
+botaoSair.addEventListener("click", async () => {
+    try {
+        const resposta = await fetch(`${AUTH_URL}/logout`, {
+            method: "POST",
+            credentials: "include"
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível encerrar a sessão.");
+        }
+
+        usuarioAtual = null;
+        timeEditando = null;
+
+        formulario.reset();
+        atualizarInterface();
+
+        mensagem.textContent = "Você saiu da sua conta.";
+
+        await listarTimes();
+
+    } catch (erro) {
+        mensagem.textContent = erro.message;
+    }
+});
+
 filtroModalidade.addEventListener("change", listarTimes);
+
 listarModalidades();
 listarTimes();
+verificarSessao();

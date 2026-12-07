@@ -1,135 +1,72 @@
-# Documentação da API
+# Endpoints da API
 
-## Base URL
+Os exemplos utilizam os prefixos `/api/times`, `/api/modalidades` e `/auth`.
 
-`http://localhost:3000`
-
-## Endpoints de Times
-
-| Método | Caminho | Descrição |
-|---|---|---|
-| GET | `/api/times` | Lista todos os times |
-| GET | `/api/times/:id` | Busca um time pelo ID |
-| POST | `/api/times` | Cadastra um novo time |
-| PUT | `/api/times/:id` | Atualiza um time |
-| DELETE | `/api/times/:id` | Remove um time |
-
-## Exemplo de cadastro
+Todas as respostas de erro seguem o formato:
 
 ```json
 {
-  "nome": "Fortaleza",
+  "erro": "mensagem clara do que deu errado"
+}
+```
+
+## Endpoints implementados (Parte 1)
+
+| Método | Caminho | O que faz | Corpo esperado | Status possíveis |
+|---|---|---|---|---|
+| GET | `/api/times` | Lista os times e aceita filtros por query string | Nenhum | 200, 400 |
+| GET | `/api/times/:id` | Busca um time pelo ID | Nenhum | 200, 400, 404 |
+| POST | `/api/times` | Cadastra um time | Campos do time | 201, 400, 401, 409 |
+| PUT | `/api/times/:id` | Substitui os dados de um time | Todos os campos | 200, 400, 401, 404, 409 |
+| PATCH | `/api/times/:id` | Altera somente os campos enviados | Um ou mais campos | 200, 400, 401, 404, 409 |
+| DELETE | `/api/times/:id` | Remove um time | Nenhum | 204, 401, 403, 404 |
+
+### Filtros de `GET /api/times`
+
+Os filtros podem ser utilizados individualmente ou combinados.
+
+| Parâmetro | Tipo | Exemplo | O que faz |
+|---|---|---|---|
+| `cidade` | Texto | `?cidade=Fortaleza` | Filtra os times pela cidade |
+| `modalidade` | Texto | `?modalidade=Futebol` | Filtra os times pelo nome da modalidade |
+| `ativo` | Número (0 ou 1) | `?ativo=1` | Filtra os times pelo estado de atividade |
+| `fundacaoMin` | Número | `?fundacaoMin=2000` | Filtra os times fundados a partir do ano informado |
+
+Exemplo de combinação:
+
+`/api/times?cidade=Fortaleza&modalidade=Futebol`
+
+### Exemplo de item
+
+```json
+{
+  "id": 1,
+  "nome": "Corinthians",
   "cidade": "Fortaleza",
-  "fundacao": 1918,
-  "tecnico": "Juan Pablo Vojvoda",
+  "fundacao": 1910,
+  "tecnico": "Nome do técnico",
   "ativo": true,
   "modalidade_id": 1
 }
 ```
 
-## Endpoints de Modalidades
+## Endpoints implementados (Partes 2 e 3)
 
-| Método | Caminho | Descrição |
-|---|---|---|
-| GET | `/api/modalidades` | Lista as modalidades cadastradas |
-
-## Filtros
-
-A rota `/api/times` aceita filtros por query string, que podem ser combinados:
-
-| Filtro | Descrição |
-|---|---|
-| `cidade` | Filtra pela cidade |
-| `modalidade` | Filtra pelo nome da modalidade |
-| `ativo` | Filtra por situação (1 ou 0) |
-| `fundacaoMin` | Filtra pelo ano mínimo de fundação |
-
-Exemplo:
-
-`GET /api/times?cidade=Fortaleza`
-
-`GET /api/times?modalidade=Futebol`
-
-`GET /api/times?cidade=Fortaleza&modalidade=Futebol`
-
-## Status HTTP
-
-| Código | Significado |
-|---|---|
-| 200 | Sucesso |
-| 201 | Criado com sucesso |
-| 204 | Removido com sucesso |
-| 400 | Dados ou filtros inválidos |
-| 404 | Recurso não encontrado |
-| 409 | Conflito de dados |
-
-## Endpoints de Autenticação
-
-| Método | Caminho | Descrição |
-|---|---|---|
-| POST | `/auth/register` | Cadastra um usuário |
-| POST | `/auth/login` | Realiza o login |
-| GET | `/auth/me` | Retorna o usuário autenticado |
-| POST | `/auth/logout` | Encerra a sessão |
-
-### Cadastro
-
-`POST /auth/register`
-
-Exemplo de corpo:
-
-{
-  "email": "usuario@campeonato.com",
-  "senha": "123456"
-}
-
-Retornos:
-- 201: usuário cadastrado.
-- 400: dados inválidos.
-- 409: email já cadastrado.
-
-### Login
-
-`POST /auth/login`
-
-Exemplo de corpo:
-
-{
-  "email": "usuario@campeonato.com",
-  "senha": "123456"
-}
-
-Retornos:
-- 200: login realizado.
-- 400: dados ausentes ou inválidos.
-- 401: email ou senha incorretos.
-
-### Usuário autenticado
-
-`GET /auth/me`
-
-- 200: retorna os dados do usuário autenticado.
-- 401: usuário não autenticado.
-
-### Logout
-
-`POST /auth/logout`
-
-- 204: sessão encerrada.
-
-## Permissões
-
-| Operação | Visitante | Usuário | Admin |
+| Método | Caminho | O que faz | Parte |
 |---|---|---|---|
-| Listar times | Permitido | Permitido | Permitido |
-| Consultar time | Permitido | Permitido | Permitido |
-| Cadastrar time | Negado | Permitido | Permitido |
-| Editar time | Negado | Permitido | Permitido |
-| Excluir time | Negado | Negado | Permitido |
+| GET | `/api/modalidades` | Lista as modalidades cadastradas | Parte 2 |
+| GET | `/auth/me` | Consulta os dados do usuário autenticado | Parte 3 |
+| POST | `/auth/register` | Registra um novo usuário | Parte 3 |
+| POST | `/auth/login` | Realiza o login do usuário | Parte 3 |
+| POST | `/auth/logout` | Encerra a sessão do usuário | Parte 3 |
+| POST | `/api/times` | Cadastra um time com autenticação | Parte 3 |
+| DELETE | `/api/times/:id` | Exclui um time com permissão de administrador | Parte 3 |
 
-## Outros Status HTTP
+## Autenticação e autorização
 
-| Código | Significado |
-|---|---|
-| 401 | Usuário não autenticado |
-| 403 | Usuário sem permissão |
+A API utiliza sessões para manter os usuários autenticados.
+
+- As consultas de times e modalidades são públicas.
+- O cadastro e a edição de times exigem autenticação.
+- A exclusão de times exige papel de administrador.
+- As senhas são armazenadas com criptografia utilizando bcrypt.

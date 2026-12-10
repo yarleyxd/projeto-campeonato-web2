@@ -1,3 +1,4 @@
+const jogadorModel = require("../models/jogadorModel");
 const db = require("../db");
 
 function listar(filtros = {}) {
@@ -105,6 +106,14 @@ function atualizar(id, dados) {
     );
 }
 
+function possuiPartidas(id) {
+    return Boolean(db.prepare("SELECT id FROM partidas WHERE mandanteId = ? OR visitanteId = ? LIMIT 1").get(id, id));
+}
+
+function possuiJogadores(id) {
+    return Boolean(db.prepare("SELECT id FROM jogadores WHERE timeId = ? LIMIT 1").get(id));
+}
+
 function remover(id) {
     return db.prepare(`
         DELETE FROM times
@@ -119,5 +128,7 @@ module.exports = {
     modalidadeExiste,
     criar,
     atualizar,
-    remover
+    remover,
+    possuiPartidas,
+    possuiJogadores
 };

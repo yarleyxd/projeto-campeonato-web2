@@ -5,9 +5,9 @@
 
 :root {
     --cor-fundo: #091540;
-    --cor-primaria: #1B2CC1;
-    --cor-destaque: #7692FF;
-    --cor-secundaria: #ABD2FA;
+    --cor-primaria: #0131CD;
+    --cor-destaque: #B9FC01;
+    --cor-secundaria: #4B2E83;
     --cor-preto: #000000;
     --cor-branco: #FFFFFF;
 }
@@ -36,7 +36,7 @@ h1 {
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 20px;
-    box-shadow: 0 2px 8px rgba(171, 210, 250, 0.2);
+    box-shadow: 0 2px 8px rgba(75, 46, 131, 0.35);
 }
 
 form {
@@ -49,6 +49,7 @@ input[type="text"],
 input[type="number"],
 input[type="email"],
 input[type="password"],
+input[type="date"],
 select {
     width: 100%;
     padding: 10px;
@@ -102,7 +103,7 @@ button:hover {
 }
 
 .time {
-    border: 1px solid #ddd;
+    border: 1px solid var(--cor-secundaria);
     border-radius: 5px;
     padding: 12px;
     margin-bottom: 15px;
@@ -115,11 +116,11 @@ button:hover {
 }
 
 .ativo {
-    color: #16803c;
+    color: var(--cor-destaque);
 }
 
 .inativo {
-    color: #b42318;
+    color: var(--cor-secundaria);
 }
 
 #filtros {
@@ -128,4 +129,29 @@ button:hover {
 
 [hidden] {
     display: none !important;
+}
+
+#lista-partidas .time form {
+    margin-top: 12px;
+}
+
+#tabela-classificacao {
+    overflow-x: auto;
+}
+
+#tabela-classificacao table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+#tabela-classificacao th,
+#tabela-classificacao td {
+    padding: 10px;
+    border-bottom: 1px solid var(--cor-secundaria);
+}
+
+#filtro-rodada {
+    margin-top: 10px;
+    margin-bottom: 15px;
 }

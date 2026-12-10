@@ -1,4 +1,5 @@
 node_modules/
-backend/dados
-backend/data
+backend/data/
+backend/dados/
 .env
+backend/.env

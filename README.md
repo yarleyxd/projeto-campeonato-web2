@@ -1,20 +1,20 @@
 ﻿# Sistema de Gerenciamento de Campeonato
 
 **Disciplina:** Desenvolvimento Web 2, IFCE campus Maranguape  
-**Tema:** Gerenciamento de times e modalidades esportivas  
-**Equipe:** [Número ou nome da equipe]
+**Tema:** Campeonato Esportivo  
+**Equipe:** Yarley, Italo e Vinícius
 
 ## Integrantes
 
 | Nome | Responsabilidade principal |
 |---|---|
-| Yarley | Backend, banco de dados e seed |
-| Italo | Backend, autenticação e API |
-| Vinícius | Frontend, integração e documentação |
+| Yarley | Backend, banco de dados, API e seed |
+| Italo | Backend |
+| Vinícius | Backend, Frontend, integração, autenticação e documentação |
 
 ## Sobre o sistema
 
-O sistema permite gerenciar times de um campeonato, mantendo informações como nome, cidade, ano de fundação, técnico, situação e modalidade esportiva. Também possui autenticação de usuários e controle de permissões para as operações de cadastro, edição e exclusão.
+O sistema permite gerenciar times, consultar seus jogadores, cadastrar partidas, registrar resultados e consultar a classificação calculada pelo servidor. Também possui autenticação e controle de permissões para as operações de escrita.
 
 ## Entidade principal desta parte
 
@@ -48,12 +48,24 @@ npm install
 
 ### Configuração
 
-Crie o arquivo `.env` dentro da pasta `backend`, com as variáveis necessárias:
+Copie `backend/.env.example` para `backend/.env` e preencha as variáveis:
 
 ```env
 PORT=3000
 FRONTEND_ORIGIN=http://localhost:5500
 SESSION_SECRET=sua_chave_de_sessao
+SEED_ADMIN_PASSWORD=sua_senha_de_admin
+SEED_USER_PASSWORD=sua_senha_de_usuario
+```
+
+O arquivo `backend/.env` é local e não deve ser enviado ao GitHub.
+
+### Criar o banco e os dados de exemplo
+
+Na pasta principal do projeto, execute uma vez:
+
+```bash
+npm run seed
 ```
 
 ### Executar o backend
@@ -82,11 +94,7 @@ O arquivo do banco de dados fica em:
 
 `backend/data/campeonato.db`
 
-O banco possui três tabelas:
-
-- `times`: informações dos times.
-- `modalidades`: modalidades esportivas.
-- `usuarios`: dados de autenticação e permissões.
+O banco possui as tabelas `modalidades`, `times`, `jogadores`, `partidas` e `usuarios`. Os relacionamentos e campos estão descritos em [docs/modelo-dados.md](docs/modelo-dados.md).
 
 ## Autenticação e permissões
 
@@ -96,18 +104,28 @@ O sistema utiliza bcrypt para criptografar as senhas e express-session para gere
 |---|---|---|---|
 | Consultar times | Permitido | Permitido | Permitido |
 | Consultar modalidades | Permitido | Permitido | Permitido |
+| Consultar jogadores, partidas e classificação | Permitido | Permitido | Permitido |
+| Criar partidas e registrar resultados | Não permitido | Não permitido | Permitido |
 | Cadastrar time | Não permitido | Permitido | Permitido |
 | Editar time | Não permitido | Permitido | Permitido |
 | Excluir time | Não permitido | Não permitido | Permitido |
+
+## Dados de teste
+
+O seed cria as contas `admin@campeonato.com` e `usuario@campeonato.com`. As senhas são definidas localmente pelas variáveis `SEED_ADMIN_PASSWORD` e `SEED_USER_PASSWORD` no arquivo `backend/.env`.
+
+Para criar o banco e inserir os dados de exemplo, configure essas variáveis e execute `npm run seed`. O seed não substitui senhas de contas já existentes.
 
 ## Documentação
 
 - [Endpoints da API](docs/api.md)
 - [Diagrama das entidades](docs/diagrama.md)
 - [Modelo de dados](docs/modelo-dados.md)
+- [Testes realizados](docs/testes.md)
 
 ## Andamento do projeto
 
 - [x] Parte 1: API CRUD em memória da entidade principal e página simples.
 - [x] Parte 2: banco de dados SQLite, relacionamentos e demais entidades.
 - [x] Parte 3: login, sessões e autorização por papel de usuário.
+- [x] Fechamento: jogadores, partidas, resultados, classificação e regras de negócio.

@@ -1,4 +1,3 @@
-
 const timeModel = require("../models/timeModel");
 const jogadorModel = require("../models/jogadorModel");
 

@@ -1,4 +1,3 @@
-
 const db = require("../db");
 
 function listar(filtros = {}) {
@@ -90,7 +89,6 @@ function classificacao() {
         LEFT JOIN partidas p
             ON (p.mandanteId=t.id OR p.visitanteId=t.id)
             AND p.status='finalizada'
-        WHERE m.nome = 'Futebol'
         GROUP BY t.id, t.nome
         ORDER BY pontos DESC, saldoGols DESC, t.nome ASC
     `).all();

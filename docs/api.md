@@ -1,6 +1,6 @@
 # Documentação da API
 
-Todas as respostas de erro utilizam JSON no formato `{ "erro": "mensagem" }`. As rotas de leitura de times, jogadores, modalidades, partidas e classificação são públicas. As rotas de escrita de times exigem login; exclusão de times e operações de partidas exigem administrador (organizador).
+Todas as respostas de erro utilizam JSON no formato `{ "erro": "mensagem" }`. As rotas de leitura de times, jogadores, modalidades, partidas e classificação são públicas. As rotas de escrita de times e as operações de criação e edição de jogadores exigem login; exclusão de times e operações de partidas exigem administrador (organizador).
 
 ## Times — `/api/times`
 | Método | Caminho | O que faz | Status | Login |
@@ -8,6 +8,7 @@ Todas as respostas de erro utilizam JSON no formato `{ "erro": "mensagem" }`. As
 | GET | `/api/times` | Lista times | 200, 400 | Não |
 | GET | `/api/times/:id` | Busca time | 200, 400, 404 | Não |
 | GET | `/api/times/:id/jogadores` | Lista jogadores do time | 200, 400, 404 | Não |
+| POST | `/api/times/:id/jogadores` | Cadastra jogador no time | 201, 400, 401, 404, 409 | Sim |
 | POST | `/api/times` | Cadastra time | 201, 400, 401, 409 | Sim |
 | PUT | `/api/times/:id` | Atualiza todos os campos | 200, 400, 401, 404, 409 | Sim |
 | DELETE | `/api/times/:id` | Exclui time sem vínculos | 204, 400, 401, 403, 404, 409 | Admin |
@@ -23,6 +24,8 @@ Filtros de `GET /api/times`: `cidade`, `modalidade`, `ativo` (0 ou 1) e `fundaca
 | Método | Caminho | O que faz | Status | Login |
 |---|---|---|---|---|
 | GET | `/api/times/:id/jogadores` | Lista jogadores ordenados pelo número | 200, 400, 404 | Não |
+| POST | `/api/times/:id/jogadores` | Cadastra jogador no time; o número da camisa deve ser único dentro do time | 201, 400, 401, 404, 409 | Sim |
+| PUT | `/api/times/:id/jogadores/:jogadorId` | Atualiza nome, número e posição do jogador | 200, 400, 401, 404, 409 | Sim |
 
 ## Partidas — `/api/partidas`
 | Método | Caminho | O que faz | Status | Login |
@@ -36,7 +39,11 @@ Filtros de `GET /api/times`: `cidade`, `modalidade`, `ativo` (0 ou 1) e `fundaca
 
 Uma partida não pode colocar o mesmo time nos dois lados. O resultado exige gols inteiros não negativos e só pode ser registrado uma vez.
 
-Exemplo de criação: `{ "mandanteId": 1, "visitanteId": 2, "rodada": 1, "data": "2026-12-20" }`.
+Exemplo de cadastro de jogador: `POST /api/times/1/jogadores` com `{ "nome": "João Silva", "numero": 10, "posicao": "Atacante" }`.
+
+Exemplo de atualização: `PUT /api/times/1/jogadores/3` com `{ "nome": "João Silva", "numero": 11, "posicao": "Meio-campista" }`. O número deve continuar único dentro do time; ao atualizar, o próprio jogador não é considerado duplicidade.
+
+Exemplo de criação de partida: `{ "mandanteId": 1, "visitanteId": 2, "rodada": 1, "data": "2026-12-20" }`.
 Exemplo de PATCH: `{ "golsMandante": 2, "golsVisitante": 1 }`.
 
 ## Classificação — `/api/classificacao`

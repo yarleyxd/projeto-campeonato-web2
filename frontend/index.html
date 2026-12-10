@@ -84,6 +84,58 @@
             <p id="mensagem"></p>
         </section>
 
+        <section class="form-section" id="form-editar-jogador-section" hidden>
+            <h2>Editar jogador</h2>
+            <form id="form-selecionar-jogador">
+                <label for="time-editar-jogador">Time</label>
+                <select id="time-editar-jogador" required>
+                    <option value="">Selecione um time</option>
+                </select>
+
+                <label for="jogador-editar">Jogador</label>
+                <select id="jogador-editar" required disabled>
+                    <option value="">Selecione primeiro um time</option>
+                </select>
+
+                <div id="campos-edicao-jogador" hidden>
+                    <label for="nome-editar-jogador">Nome</label>
+                    <input type="text" id="nome-editar-jogador" required>
+
+                    <label for="numero-editar-jogador">Número da camisa</label>
+                    <input type="number" id="numero-editar-jogador" min="1" step="1" required>
+
+                    <label for="posicao-editar-jogador">Posição</label>
+                    <input type="text" id="posicao-editar-jogador" required>
+
+                    <button type="submit">Salvar alterações</button>
+                </div>
+                <button type="button" id="cancelar-edicao-jogador">Cancelar</button>
+            </form>
+            <p id="mensagem-editar-jogador"></p>
+        </section>
+
+        <section class="form-section" id="form-jogador-section" hidden>
+            <h2>Cadastrar jogador</h2>
+            <form id="form-jogador">
+                <label for="time-jogador">Time</label>
+                <select id="time-jogador" required>
+                    <option value="">Selecione um time</option>
+                </select>
+
+                <label for="nome-jogador">Nome</label>
+                <input type="text" id="nome-jogador" required>
+
+                <label for="numero-jogador">Número da camisa</label>
+                <input type="number" id="numero-jogador" min="1" step="1" required>
+
+                <label for="posicao-jogador">Posição</label>
+                <input type="text" id="posicao-jogador" required>
+
+                <button type="submit" id="botao-salvar-jogador">Cadastrar jogador</button>
+            </form>
+            <p id="mensagem-jogador"></p>
+        </section>
+
         <section class="form-section" id="form-partida-section" hidden>
             <h2>Cadastrar partida</h2>
             <form id="form-partida">

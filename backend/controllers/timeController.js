@@ -1,6 +1,5 @@
 
 const timeModel = require("../models/timeModel");
-const jogadorModel = require("../models/jogadorModel");
 
 function validarId(id) {
     return Number.isInteger(Number(id)) && Number(id) > 0;
@@ -74,24 +73,6 @@ function buscarPorId(req, res) {
     }
 
     res.status(200).json(time);
-}
-
-function listarJogadores(req, res) {
-    if (!validarId(req.params.id)) {
-        return res.status(400).json({
-            erro: "ID inválido."
-        });
-    }
-
-    if (!jogadorModel.timeExiste(Number(req.params.id))) {
-        return res.status(404).json({
-            erro: "Time não encontrado."
-        });
-    }
-
-    const jogadores = jogadorModel.listarPorTime(Number(req.params.id));
-
-    res.status(200).json(jogadores);
 }
 
 function criar(req, res) {
@@ -192,7 +173,6 @@ function remover(req, res) {
 module.exports = {
     listar,
     buscarPorId,
-    listarJogadores,
     criar,
     atualizar,
     remover

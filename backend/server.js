@@ -5,6 +5,7 @@ const session = require("express-session");
 const cors = require("cors");
 
 const timeRoutes = require("./routes/timeRoutes");
+const jogadorRoutes = require("./routes/jogadorRoutes");
 const modalidadeRoutes = require("./routes/modalidadeRoutes");
 const authRoutes = require("./routes/auth-routes");
 const partidaRoutes = require("./routes/partidaRoutes");
@@ -48,6 +49,7 @@ app.use((req, res, next) => {
 });
 
 app.use("/auth", authRoutes);
+app.use("/api/times/:id/jogadores", jogadorRoutes);
 app.use("/api/times", timeRoutes);
 app.use("/api/modalidades", modalidadeRoutes);
 app.use("/api/partidas", partidaRoutes);

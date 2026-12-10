@@ -24,6 +24,17 @@ const dadosUsuario = document.getElementById("dados-usuario");
 const botaoSair = document.getElementById("btn-sair");
 const formTimeSection = document.getElementById("form-time-section");
 const formPartidaSection = document.getElementById("form-partida-section");
+const formJogadorSection = document.getElementById("form-jogador-section");
+const formularioJogador = document.getElementById("form-jogador");
+const mensagemJogador = document.getElementById("mensagem-jogador");
+const selectTimeJogador = document.getElementById("time-jogador");
+const formEditarJogadorSection = document.getElementById("form-editar-jogador-section");
+const formularioEditarJogador = document.getElementById("form-selecionar-jogador");
+const selectTimeEditarJogador = document.getElementById("time-editar-jogador");
+const selectJogadorEditar = document.getElementById("jogador-editar");
+const camposEdicaoJogador = document.getElementById("campos-edicao-jogador");
+const mensagemEditarJogador = document.getElementById("mensagem-editar-jogador");
+let jogadorSelecionadoEdicao = null;
 const formularioPartida = document.getElementById("form-partida");
 const mensagemPartida = document.getElementById("mensagem-partida");
 const listaPartidas = document.getElementById("lista-partidas");
@@ -71,6 +82,8 @@ function atualizarInterface() {
     usuarioLogado.hidden = !autenticado;
     formTimeSection.hidden = !autenticado;
     formPartidaSection.hidden = !(autenticado && usuarioAtual.papel === "admin");
+    formJogadorSection.hidden = !autenticado;
+    formEditarJogadorSection.hidden = !autenticado;
 
     if (autenticado) {
         dadosUsuario.textContent =
@@ -124,6 +137,7 @@ async function listarTimes() {
         }
 
         const times = await resposta.json();
+        await carregarTimesPartida();
 
         listaTimes.innerHTML = "";
 
@@ -167,11 +181,13 @@ async function listarTimes() {
                     jogadoresHTML = "<p>Nenhum jogador cadastrado.</p>";
                 } else {
                     jogadoresHTML = jogadores.map(jogador => `
-                        <p>
-                            <strong>${escapar(jogador.nome)}</strong>
-                            - Nº ${escapar(jogador.numero)}
-                            - ${escapar(jogador.posicao)}
-                        </p>
+                        <div class="jogador">
+                            <p>
+                                <strong>${escapar(jogador.nome)}</strong>
+                                - Nº ${escapar(jogador.numero)}
+                                - ${escapar(jogador.posicao)}
+                            </p>
+                        </div>
                     `).join("");
                 }
 
@@ -390,6 +406,7 @@ botaoSair.addEventListener("click", async () => {
 
         usuarioAtual = null;
         timeEditando = null;
+        limparEdicaoJogador();
 
         formulario.reset();
         atualizarInterface();
@@ -415,6 +432,8 @@ async function carregarTimesPartida() {
     ).join("");
     selectMandante.innerHTML = opcoes;
     selectVisitante.innerHTML = opcoes;
+    selectTimeJogador.innerHTML = opcoes;
+    selectTimeEditarJogador.innerHTML = opcoes;
 }
 
 async function listarPartidas() {
@@ -488,6 +507,154 @@ async function listarClassificacao() {
         tabelaClassificacao.textContent = erro.message;
     }
 }
+
+function limparEdicaoJogador(limparTime = true) {
+    jogadorSelecionadoEdicao = null;
+
+    // Limpa apenas a seleção do jogador e os campos de edição.
+    // Não use formularioEditarJogador.reset() aqui: ele também limpa o time
+    // selecionado e impede o carregamento dos jogadores daquele time.
+    if (limparTime) {
+        selectTimeEditarJogador.value = "";
+    }
+
+    selectJogadorEditar.innerHTML = '<option value="">Selecione primeiro um time</option>';
+    selectJogadorEditar.disabled = true;
+    camposEdicaoJogador.hidden = true;
+    document.getElementById("nome-editar-jogador").value = "";
+    document.getElementById("numero-editar-jogador").value = "";
+    document.getElementById("posicao-editar-jogador").value = "";
+    mensagemEditarJogador.textContent = "";
+}
+
+selectTimeEditarJogador.addEventListener("change", async () => {
+    // Preserva o time escolhido para poder buscar seus jogadores.
+    limparEdicaoJogador(false);
+    const timeId = selectTimeEditarJogador.value;
+    if (!timeId) return;
+
+    try {
+        const resposta = await fetch(`${API_URL}/${timeId}/jogadores`, {
+            credentials: "include"
+        });
+        const jogadores = await resposta.json();
+        if (!resposta.ok) {
+            throw new Error(jogadores.erro || "Não foi possível carregar os jogadores.");
+        }
+
+        selectJogadorEditar.innerHTML = '<option value="">Selecione um jogador</option>' +
+            jogadores.map(jogador =>
+                `<option value="${jogador.id}">${escapar(jogador.nome)} - Nº ${escapar(jogador.numero)}</option>`
+            ).join("");
+        selectJogadorEditar.disabled = jogadores.length === 0;
+
+        if (jogadores.length === 0) {
+            mensagemEditarJogador.textContent = "Esse time ainda não possui jogadores cadastrados.";
+        }
+    } catch (erro) {
+        mensagemEditarJogador.textContent = erro.message;
+    }
+});
+
+selectJogadorEditar.addEventListener("change", async () => {
+    const jogadorId = Number(selectJogadorEditar.value);
+    const timeId = Number(selectTimeEditarJogador.value);
+    if (!jogadorId || !timeId) {
+        camposEdicaoJogador.hidden = true;
+        jogadorSelecionadoEdicao = null;
+        return;
+    }
+
+    try {
+        const resposta = await fetch(`${API_URL}/${timeId}/jogadores`, {
+            credentials: "include"
+        });
+        const jogadores = await resposta.json();
+        if (!resposta.ok) {
+            throw new Error(jogadores.erro || "Não foi possível buscar o jogador.");
+        }
+
+        const jogador = jogadores.find(item => Number(item.id) === jogadorId);
+        if (!jogador) throw new Error("Jogador não encontrado.");
+
+        jogadorSelecionadoEdicao = { timeId, jogadorId };
+        document.getElementById("nome-editar-jogador").value = jogador.nome;
+        document.getElementById("numero-editar-jogador").value = jogador.numero;
+        document.getElementById("posicao-editar-jogador").value = jogador.posicao;
+        camposEdicaoJogador.hidden = false;
+        mensagemEditarJogador.textContent = `Editando ${jogador.nome}.`;
+    } catch (erro) {
+        camposEdicaoJogador.hidden = true;
+        mensagemEditarJogador.textContent = erro.message;
+    }
+});
+
+formularioEditarJogador.addEventListener("submit", async evento => {
+    evento.preventDefault();
+    if (!jogadorSelecionadoEdicao) return;
+
+    const dados = {
+        nome: document.getElementById("nome-editar-jogador").value.trim(),
+        numero: Number(document.getElementById("numero-editar-jogador").value),
+        posicao: document.getElementById("posicao-editar-jogador").value.trim()
+    };
+
+    try {
+        const { timeId, jogadorId } = jogadorSelecionadoEdicao;
+        const resposta = await fetch(`${API_URL}/${timeId}/jogadores/${jogadorId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(dados)
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok) {
+            throw new Error(resultado.erro || "Não foi possível atualizar o jogador.");
+        }
+
+        mensagemEditarJogador.textContent = "Jogador atualizado com sucesso!";
+        limparEdicaoJogador();
+        await listarTimes();
+        selectTimeEditarJogador.value = String(timeId);
+        selectTimeEditarJogador.dispatchEvent(new Event("change"));
+    } catch (erro) {
+        mensagemEditarJogador.textContent = erro.message;
+    }
+});
+
+document.getElementById("cancelar-edicao-jogador").addEventListener("click", limparEdicaoJogador);
+
+formularioJogador.addEventListener("submit", async evento => {
+    evento.preventDefault();
+
+    const timeId = Number(selectTimeJogador.value);
+    const dados = {
+        nome: document.getElementById("nome-jogador").value.trim(),
+        numero: Number(document.getElementById("numero-jogador").value),
+        posicao: document.getElementById("posicao-jogador").value.trim()
+    };
+
+    try {
+        const resposta = await fetch(`${API_URL}/${timeId}/jogadores`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(dados)
+        });
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(resultado.erro || "Não foi possível cadastrar o jogador.");
+        }
+
+        mensagemJogador.textContent = "Jogador cadastrado com sucesso!";
+        formularioJogador.reset();
+        await listarTimes();
+        await carregarTimesPartida();
+    } catch (erro) {
+        mensagemJogador.textContent = erro.message;
+    }
+});
 
 formularioPartida.addEventListener("submit", async evento => {
     evento.preventDefault();

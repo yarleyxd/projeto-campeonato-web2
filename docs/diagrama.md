@@ -1,46 +1,54 @@
-﻿
-# Diagrama das entidades
+﻿# Diagrama das entidades
 
-Este diagrama representa as entidades do sistema de gerenciamento de campeonato e seus relacionamentos, desenvolvido ao longo das Partes 1, 2 e 3.
+O diagrama representa as entidades utilizadas no campeonato e seus relacionamentos.
 
 ```mermaid
 erDiagram
     MODALIDADES ||--o{ TIMES : possui
+    TIMES ||--o{ JOGADORES : possui
+    TIMES ||--o{ PARTIDAS : participa
 
+    MODALIDADES {
+        int id PK
+        string nome UK
+    }
     TIMES {
-        int id
-        string nome
+        int id PK
+        string nome UK
         string cidade
         int fundacao
         string tecnico
         boolean ativo
-        int modalidade_id
+        int modalidade_id FK
     }
-
-    MODALIDADES {
-        int id
+    JOGADORES {
+        int id PK
+        int timeId FK
         string nome
+        int numero
+        string posicao
     }
-
+    PARTIDAS {
+        int id PK
+        int mandanteId FK
+        int visitanteId FK
+        int rodada
+        date data
+        int golsMandante
+        int golsVisitante
+        string status
+    }
     USUARIOS {
-        int id
-        string email
+        int id PK
+        string email UK
         string senha_hash
         string papel
     }
 ```
 
-## Como ler
+## Relacionamentos
 
-- Cada bloco com `{ }` representa uma entidade, e cada linha dentro dele representa um campo.
-- O tipo do campo aparece antes do nome, como `int`, `string` e `boolean`.
-- A linha `MODALIDADES ||--o{ TIMES : possui` significa que uma modalidade pode possuir vários times, enquanto cada time pertence a uma modalidade.
-- A tabela `usuarios` representa os usuários responsáveis pelo acesso ao sistema e não possui relacionamento direto com `times` ou `modalidades`.
-
-## Entidades planejadas
-
-| Entidade | Para que serve | Parte prevista |
-|---|---|---|
-| `times` | Armazenar os times do campeonato | Parte 1 |
-| `modalidades` | Armazenar as modalidades esportivas | Parte 2 |
-| `usuarios` | Armazenar os usuários que fazem login no sistema | Parte 3 |
+- Uma modalidade pode possuir vários times; cada time pertence a uma modalidade.
+- Um time pode possuir vários jogadores; cada jogador pertence a um time.
+- Um time pode participar de várias partidas, como mandante ou visitante.
+- Usuários autenticam-se no sistema e possuem papel `user` ou `admin`; não possuem relacionamento direto com as entidades esportivas.

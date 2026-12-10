@@ -37,6 +37,31 @@ db.exec(`
         papel TEXT NOT NULL DEFAULT 'user'
             CHECK (papel IN ('user', 'admin'))
     );
+
+    CREATE TABLE IF NOT EXISTS jogadores (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timeId INTEGER NOT NULL,
+        nome TEXT NOT NULL,
+        numero INTEGER NOT NULL,
+        posicao TEXT NOT NULL,
+        FOREIGN KEY (timeId) REFERENCES times(id)
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS jogadores_time_numero_unico
+        ON jogadores(timeId, numero);
+
+    CREATE TABLE IF NOT EXISTS partidas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        mandanteId INTEGER NOT NULL,
+        visitanteId INTEGER NOT NULL,
+        rodada INTEGER NOT NULL,
+        data TEXT NOT NULL,
+        golsMandante INTEGER,
+        golsVisitante INTEGER,
+        status TEXT NOT NULL DEFAULT 'agendada',
+        FOREIGN KEY (mandanteId) REFERENCES times(id),
+        FOREIGN KEY (visitanteId) REFERENCES times(id)
+    );
 `);
 
 module.exports = db;

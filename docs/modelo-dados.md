@@ -1,55 +1,59 @@
 # Modelo de Dados
 
-O projeto utiliza SQLite com a biblioteca `better-sqlite3`. O banco de dados está localizado em `backend/data/campeonato.db` e possui três tabelas: `modalidades`, `times` e `usuarios`.
+O projeto utiliza SQLite com `better-sqlite3`. O banco é criado automaticamente em `backend/data/campeonato.db`.
 
 ## modalidades
-
-Armazena as modalidades esportivas disponíveis no campeonato.
-
 | Campo | Tipo | Regra |
 |---|---|---|
 | `id` | INTEGER | Chave primária, autoincremento |
 | `nome` | TEXT | Obrigatório e único |
 
 ## times
-
-Armazena os times cadastrados no sistema.
-
 | Campo | Tipo | Regra |
 |---|---|---|
 | `id` | INTEGER | Chave primária, autoincremento |
 | `nome` | TEXT | Obrigatório e único |
 | `cidade` | TEXT | Obrigatório |
-| `fundacao` | INTEGER | Obrigatório |
+| `fundacao` | INTEGER | Ano entre 1800 e o ano atual |
 | `tecnico` | TEXT | Obrigatório |
-| `ativo` | INTEGER | Obrigatório, aceita somente 0 ou 1 |
-| `modalidade_id` | INTEGER | Obrigatório, chave estrangeira para `modalidades.id` |
+| `ativo` | INTEGER | Obrigatório, 0 ou 1 |
+| `modalidade_id` | INTEGER | Chave estrangeira para `modalidades.id` |
 
-## usuarios
-
-Armazena os usuários cadastrados para autenticação e controle de acesso.
-
+## jogadores
 | Campo | Tipo | Regra |
 |---|---|---|
 | `id` | INTEGER | Chave primária, autoincremento |
-| `email` | TEXT | Obrigatório e único, sem diferenciar maiúsculas de minúsculas |
-| `senha_hash` | TEXT | Obrigatório, armazena a senha criptografada |
-| `papel` | TEXT | Obrigatório, aceita `user` ou `admin`, padrão `user` |
+| `timeId` | INTEGER | Obrigatório, chave estrangeira para `times.id` |
+| `nome` | TEXT | Obrigatório |
+| `numero` | INTEGER | Obrigatório; único dentro do mesmo time |
+| `posicao` | TEXT | Obrigatório |
 
-## Relacionamentos
+## partidas
+| Campo | Tipo | Regra |
+|---|---|---|
+| `id` | INTEGER | Chave primária, autoincremento |
+| `mandanteId` | INTEGER | Chave estrangeira para `times.id` |
+| `visitanteId` | INTEGER | Chave estrangeira para `times.id`, diferente do mandante |
+| `rodada` | INTEGER | Obrigatório e positivo |
+| `data` | TEXT | Data no formato AAAA-MM-DD |
+| `golsMandante` | INTEGER | Nulo enquanto agendada; inteiro não negativo após resultado |
+| `golsVisitante` | INTEGER | Nulo enquanto agendada; inteiro não negativo após resultado |
+| `status` | TEXT | `agendada` ou `finalizada` |
 
-A tabela `times` possui o campo `modalidade_id`, que referencia o campo `id` da tabela `modalidades`.
+## usuarios
+| Campo | Tipo | Regra |
+|---|---|---|
+| `id` | INTEGER | Chave primária, autoincremento |
+| `email` | TEXT | Obrigatório e único sem diferenciar maiúsculas/minúsculas |
+| `senha_hash` | TEXT | Hash da senha gerado com bcrypt |
+| `papel` | TEXT | `user` ou `admin`; padrão `user` |
 
-A relação entre as tabelas é de um para muitos: uma modalidade pode estar associada a vários times, mas cada time pertence a uma única modalidade.
+## Relacionamentos e integridade
 
-A tabela `usuarios` não possui relacionamento direto com as outras tabelas. Ela é utilizada para autenticação e controle de permissões.
-
-## Integridade dos dados
-
-- Todas as tabelas possuem chave primária.
-- Os nomes das modalidades são únicos.
-- Os nomes dos times possuem restrição de unicidade.
-- Os e-mails dos usuários são únicos, sem diferenciação entre maiúsculas e minúsculas.
-- A chave estrangeira impede que um time seja associado a uma modalidade inexistente.
-- O campo `ativo` aceita somente os valores `0` e `1`.
-- O campo `pap
+- `modalidades` 1:N `times`.
+- `times` 1:N `jogadores`.
+- `times` participa de `partidas` pelos campos `mandanteId` e `visitanteId`.
+- O número da camisa é único por time, garantido por índice único em `(timeId, numero)`.
+- Um time com jogadores ou partidas não pode ser excluído.
+- Uma partida não pode ter o mesmo time como mandante e visitante.
+- O resultado de uma partida finalizada não pode ser registrado novamente.

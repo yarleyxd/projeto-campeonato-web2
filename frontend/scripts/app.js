@@ -2,6 +2,8 @@
 const API_URL = "http://localhost:3000/api/times";
 const MODALIDADES_URL = "http://localhost:3000/api/modalidades";
 const AUTH_URL = "http://localhost:3000/auth";
+const PARTIDAS_URL = "http://localhost:3000/api/partidas";
+const CLASSIFICACAO_URL = "http://localhost:3000/api/classificacao";
 
 let timeEditando = null;
 let usuarioAtual = null;
@@ -21,6 +23,14 @@ const usuarioLogado = document.getElementById("usuario-logado");
 const dadosUsuario = document.getElementById("dados-usuario");
 const botaoSair = document.getElementById("btn-sair");
 const formTimeSection = document.getElementById("form-time-section");
+const formPartidaSection = document.getElementById("form-partida-section");
+const formularioPartida = document.getElementById("form-partida");
+const mensagemPartida = document.getElementById("mensagem-partida");
+const listaPartidas = document.getElementById("lista-partidas");
+const tabelaClassificacao = document.getElementById("tabela-classificacao");
+const selectMandante = document.getElementById("mandante");
+const selectVisitante = document.getElementById("visitante");
+const filtroRodada = document.getElementById("filtro-rodada");
 
 function escapar(texto) {
     return String(texto)
@@ -45,6 +55,7 @@ async function verificarSessao() {
 
         atualizarInterface();
         await listarTimes();
+        await listarPartidas();
 
     } catch (erro) {
         usuarioAtual = null;
@@ -59,6 +70,7 @@ function atualizarInterface() {
     autenticacao.hidden = autenticado;
     usuarioLogado.hidden = !autenticado;
     formTimeSection.hidden = !autenticado;
+    formPartidaSection.hidden = !(autenticado && usuarioAtual.papel === "admin");
 
     if (autenticado) {
         dadosUsuario.textContent =
@@ -120,7 +132,7 @@ async function listarTimes() {
             return;
         }
 
-        times.forEach(time => {
+        for (const time of times) {
             let botoes = "";
 
             if (usuarioAtual) {
@@ -135,6 +147,38 @@ async function listarTimes() {
                 `;
             }
 
+            let jogadoresHTML = "";
+
+            try {
+                const respostaJogadores = await fetch(
+                    `${API_URL}/${time.id}/jogadores`,
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                if (!respostaJogadores.ok) {
+                    throw new Error("Não foi possível carregar os jogadores.");
+                }
+
+                const jogadores = await respostaJogadores.json();
+
+                if (jogadores.length === 0) {
+                    jogadoresHTML = "<p>Nenhum jogador cadastrado.</p>";
+                } else {
+                    jogadoresHTML = jogadores.map(jogador => `
+                        <p>
+                            <strong>${escapar(jogador.nome)}</strong>
+                            - Nº ${escapar(jogador.numero)}
+                            - ${escapar(jogador.posicao)}
+                        </p>
+                    `).join("");
+                }
+
+            } catch (erro) {
+                jogadoresHTML = "<p>Não foi possível carregar os jogadores.</p>";
+            }
+
             listaTimes.innerHTML += `
                 <div class="time">
                     <h3>${escapar(time.nome)}</h3>
@@ -145,10 +189,14 @@ async function listarTimes() {
                     <p class="${time.ativo ? "ativo" : "inativo"}">
                         ${time.ativo ? "Ativo" : "Inativo"}
                     </p>
+
+                    <h4>Jogadores</h4>
+                    ${jogadoresHTML}
+
                     ${botoes}
                 </div>
             `;
-        });
+        }
 
     } catch (erro) {
         listaTimes.innerHTML = `<p>${escapar(erro.message)}</p>`;
@@ -249,6 +297,7 @@ formulario.addEventListener("submit", async (evento) => {
         document.getElementById("ativo").checked = true;
 
         await listarTimes();
+        await carregarTimesPartida();
 
     } catch (erro) {
         mensagem.textContent = "Não foi possível conectar à API.";
@@ -287,6 +336,7 @@ formularioLogin.addEventListener("submit", async (evento) => {
 
         atualizarInterface();
         await listarTimes();
+        await listarPartidas();
 
     } catch (erro) {
         mensagemLogin.textContent = "Não foi possível conectar à API.";
@@ -347,6 +397,7 @@ botaoSair.addEventListener("click", async () => {
         mensagem.textContent = "Você saiu da sua conta.";
 
         await listarTimes();
+        await listarPartidas();
 
     } catch (erro) {
         mensagem.textContent = erro.message;
@@ -355,6 +406,116 @@ botaoSair.addEventListener("click", async () => {
 
 filtroModalidade.addEventListener("change", listarTimes);
 
+async function carregarTimesPartida() {
+    const resposta = await fetch(API_URL, { credentials: "include" });
+    if (!resposta.ok) return;
+    const times = await resposta.json();
+    const opcoes = '<option value="">Selecione</option>' + times.map(time =>
+        `<option value="${time.id}">${escapar(time.nome)}</option>`
+    ).join("");
+    selectMandante.innerHTML = opcoes;
+    selectVisitante.innerHTML = opcoes;
+}
+
+async function listarPartidas() {
+    try {
+        const url = filtroRodada.value
+            ? `${PARTIDAS_URL}?rodada=${encodeURIComponent(filtroRodada.value)}`
+            : PARTIDAS_URL;
+        const resposta = await fetch(url, { credentials: "include" });
+        const dados = await resposta.json();
+        if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar as partidas.");
+        if (!dados.length) {
+            listaPartidas.innerHTML = "<p>Nenhuma partida encontrada.</p>";
+            return;
+        }
+        listaPartidas.innerHTML = dados.map(partida => `
+            <div class="time">
+                <h3>Rodada ${partida.rodada}</h3>
+                <p>${escapar(partida.mandante)} x ${escapar(partida.visitante)}</p>
+                <p>Data: ${escapar(partida.data)}</p>
+                <p>${partida.status === "finalizada"
+                    ? `Resultado: ${partida.golsMandante} x ${partida.golsVisitante}`
+                    : "Partida agendada"}</p>
+                ${usuarioAtual && usuarioAtual.papel === "admin" && partida.status !== "finalizada"
+                    ? `<form onsubmit="registrarResultado(event, ${partida.id})">
+                        <input type="number" min="0" name="golsMandante" placeholder="Gols mandante" required>
+                        <input type="number" min="0" name="golsVisitante" placeholder="Gols visitante" required>
+                        <button type="submit">Registrar resultado</button>
+                       </form>` : ""}
+            </div>
+        `).join("");
+    } catch (erro) {
+        listaPartidas.textContent = erro.message;
+    }
+}
+
+async function registrarResultado(evento, id) {
+    evento.preventDefault();
+    const formularioResultado = evento.currentTarget;
+    const dados = {
+        golsMandante: Number(formularioResultado.golsMandante.value),
+        golsVisitante: Number(formularioResultado.golsVisitante.value)
+    };
+    try {
+        const resposta = await fetch(`${PARTIDAS_URL}/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(dados)
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok) throw new Error(resultado.erro || "Não foi possível registrar o resultado.");
+        mensagemPartida.textContent = resultado.mensagem;
+        await listarPartidas();
+        await listarClassificacao();
+    } catch (erro) {
+        mensagemPartida.textContent = erro.message;
+    }
+}
+
+async function listarClassificacao() {
+    try {
+        const resposta = await fetch(CLASSIFICACAO_URL, { credentials: "include" });
+        const times = await resposta.json();
+        if (!resposta.ok) throw new Error(times.erro || "Não foi possível carregar a classificação.");
+        tabelaClassificacao.innerHTML = `
+            <table><thead><tr><th>Pos.</th><th>Time</th><th>Pontos</th><th>Saldo de gols</th></tr></thead>
+            <tbody>${times.map((time, indice) => `
+                <tr><td>${indice + 1}</td><td>${escapar(time.time)}</td><td>${time.pontos}</td><td>${time.saldoGols}</td></tr>
+            `).join("")}</tbody></table>`;
+    } catch (erro) {
+        tabelaClassificacao.textContent = erro.message;
+    }
+}
+
+formularioPartida.addEventListener("submit", async evento => {
+    evento.preventDefault();
+    const dados = {
+        mandanteId: Number(selectMandante.value),
+        visitanteId: Number(selectVisitante.value),
+        rodada: Number(document.getElementById("rodada").value),
+        data: document.getElementById("data-partida").value
+    };
+    try {
+        const resposta = await fetch(PARTIDAS_URL, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            credentials: "include", body: JSON.stringify(dados)
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok) throw new Error(resultado.erro || "Não foi possível cadastrar a partida.");
+        mensagemPartida.textContent = "Partida cadastrada com sucesso!";
+        formularioPartida.reset();
+        await listarPartidas();
+    } catch (erro) {
+        mensagemPartida.textContent = erro.message;
+    }
+});
+
+filtroRodada.addEventListener("change", listarPartidas);
+
 listarModalidades();
-listarTimes();
+carregarTimesPartida();
+listarPartidas();
+listarClassificacao();
 verificarSessao();

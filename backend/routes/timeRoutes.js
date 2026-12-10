@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 const timeController = require("../controllers/timeController");
@@ -10,6 +11,8 @@ const {
 router.get("/", timeController.listar);
 
 router.get("/:id", timeController.buscarPorId);
+
+router.get("/:id/jogadores", timeController.listarJogadores);
 
 router.post(
     "/",

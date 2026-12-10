@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -81,6 +82,39 @@
             </form>
 
             <p id="mensagem"></p>
+        </section>
+
+        <section class="form-section" id="form-partida-section" hidden>
+            <h2>Cadastrar partida</h2>
+            <form id="form-partida">
+                <label for="mandante">Time mandante</label>
+                <select id="mandante" required><option value="">Selecione</option></select>
+                <label for="visitante">Time visitante</label>
+                <select id="visitante" required><option value="">Selecione</option></select>
+                <label for="rodada">Rodada</label>
+                <input type="number" id="rodada" min="1" required>
+                <label for="data-partida">Data</label>
+                <input type="date" id="data-partida" required>
+                <button type="submit">Cadastrar partida</button>
+            </form>
+            <p id="mensagem-partida"></p>
+        </section>
+
+        <section class="times-section">
+            <h2>Partidas</h2>
+            <label for="filtro-rodada">Filtrar por rodada</label>
+            <select id="filtro-rodada">
+                <option value="">Todas as rodadas</option>
+                <option value="1">Rodada 1</option>
+                <option value="2">Rodada 2</option>
+                <option value="3">Rodada 3</option>
+            </select>
+            <div id="lista-partidas"></div>
+        </section>
+
+        <section class="times-section">
+            <h2>Classificação</h2>
+            <div id="tabela-classificacao"></div>
         </section>
 
         <section class="times-section">

@@ -1,4 +1,6 @@
+
 const timeModel = require("../models/timeModel");
+const jogadorModel = require("../models/jogadorModel");
 
 function validarId(id) {
     return Number.isInteger(Number(id)) && Number(id) > 0;
@@ -39,6 +41,8 @@ function listar(req, res) {
     const filtros = req.query;
 
     if (
+        (filtros.cidade !== undefined && typeof filtros.cidade !== "string") ||
+        (filtros.modalidade !== undefined && typeof filtros.modalidade !== "string") ||
         (filtros.ativo !== undefined && !["0", "1"].includes(filtros.ativo)) ||
         (filtros.fundacaoMin !== undefined &&
             (!/^\d+$/.test(filtros.fundacaoMin) ||
@@ -72,6 +76,24 @@ function buscarPorId(req, res) {
     res.status(200).json(time);
 }
 
+function listarJogadores(req, res) {
+    if (!validarId(req.params.id)) {
+        return res.status(400).json({
+            erro: "ID inválido."
+        });
+    }
+
+    if (!jogadorModel.timeExiste(Number(req.params.id))) {
+        return res.status(404).json({
+            erro: "Time não encontrado."
+        });
+    }
+
+    const jogadores = jogadorModel.listarPorTime(Number(req.params.id));
+
+    res.status(200).json(jogadores);
+}
+
 function criar(req, res) {
     const dadosRecebidos = req.body || {};
     const erro = validarDados(dadosRecebidos);
@@ -95,10 +117,8 @@ function criar(req, res) {
     }
 
     const resultado = timeModel.criar(dados);
-
-    res.status(201).json({
-        id: resultado.lastInsertRowid
-    });
+    const id = Number(resultado.lastInsertRowid);
+    res.location(`/api/times/${id}`).status(201).json({ id });
 }
 
 function atualizar(req, res) {
@@ -159,14 +179,20 @@ function remover(req, res) {
         });
     }
 
-    timeModel.remover(req.params.id);
+    if (timeModel.possuiPartidas(req.params.id) || timeModel.possuiJogadores(req.params.id)) {
+        return res.status(409).json({
+            erro: "Não é possível excluir um time que possui jogadores ou partidas cadastradas."
+        });
+    }
 
+    timeModel.remover(req.params.id);
     res.status(204).send();
 }
 
 module.exports = {
     listar,
     buscarPorId,
+    listarJogadores,
     criar,
     atualizar,
     remover
